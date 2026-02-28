@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/png" href="./images/favicon.png">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChefHub | Professional Student Dining</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0e7a3d;
+            --primary-light: #16a34a;
+            --dark: #0f172a;
+            --light: #ffffff;
+            --gray-50: #f8fafc;
+            --gray-100: #f1f5f9;
+            --gray-200: #e2e8f0;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --ease: cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * { box-sizing: border-box; -webkit-font-smoothing: antialiased; scroll-behavior: smooth; }
+        body { margin: 0; font-family: 'Inter', system-ui, sans-serif; background: var(--light); color: var(--text-main); line-height: 1.6; overflow-x: hidden; }
+
+        /* --- NAVIGATION --- */
+        header {
+            position: fixed; top: 0; width: 100%; z-index: 1000;
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 20px 6%; transition: 0.4s var(--ease);
+            background: transparent;
+        }
+        header.scrolled { padding: 12px 6%; background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); box-shadow: 0 4px 20px rgba(0,0,0,0.05); }
+
+        .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; color: white; font-weight: 800; font-size: 1.5rem; z-index: 1001; }
+        header.scrolled .logo { color: var(--dark); }
+
+        nav { display: flex; gap: 30px; }
+        nav a { text-decoration: none; color: rgba(255,255,255,0.8); font-weight: 600; font-size: 14px; transition: 0.3s; }
+        header.scrolled nav a { color: var(--text-muted); }
+        nav a:hover { color: var(--primary-light); }
+
+        .hamburger { display: none; cursor: pointer; font-size: 1.5rem; z-index: 1001; color: white; }
+        header.scrolled .hamburger { color: var(--dark); }
+
+        /* --- HERO --- */
+        .hero { position: relative; height: 100vh; display: flex; align-items: center; justify-content: center; text-align: center; color: white; }
+        .hero-bg { position: absolute; inset: 0; z-index: -1; background: url('./images/pizza.jpg') center/cover no-repeat; filter: brightness(0.4); }
+        .hero h1 { font-size: clamp(3rem, 8vw, 5rem); font-weight: 900; margin-bottom: 20px; letter-spacing: -2px; }
+        .hero p { max-width: 600px; font-size: 1.2rem; opacity: 0.9; margin: 0 auto 30px; }
+
+        /* --- MENU SECTION --- */
+        .section-header { text-align: center; margin-bottom: 50px; padding: 0 6%; }
+        .menu-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; padding: 0 6%; max-width: 1200px; margin: 0 auto; }
+        .item-card { border-radius: 20px; overflow: hidden; background: var(--gray-50); border: 1px solid var(--gray-200); transition: 0.3s; }
+        .item-card:hover { transform: translateY(-8px); border-color: var(--primary); box-shadow: 0 15px 30px rgba(0,0,0,0.05); }
+        .item-img { height: 200px; overflow: hidden; }
+        .item-img img { width: 100%; height: 100%; object-fit: cover; }
+        .item-content { padding: 20px; }
+        .item-content h4 { margin: 0 0 5px; font-size: 1.1rem; }
+        .price { color: var(--primary); font-weight: 800; font-size: 1.2rem; }
+        .prep-tag { font-size: 12px; color: var(--text-muted); display: block; margin-top: 5px; }
+        .add-btn { width: 100%; padding: 12px; margin-top: 15px; border-radius: 10px; border: none; background: var(--gray-200); cursor: pointer; font-weight: 700; transition: 0.3s; }
+        .item-card:hover .add-btn { background: var(--primary); color: white; }
+
+        /* --- ABOUT --- */
+        .about { padding: 100px 6%; display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; max-width: 1200px; margin: 0 auto; }
+        .about-img img { width: 100%; border-radius: 30px; box-shadow: 0 20px 40px rgba(0,0,0,0.1); }
+        .about-text h2 { font-size: 2.5rem; line-height: 1.2; margin-bottom: 20px; }
+
+        /* --- GALLERY --- */
+        .gallery-frame { position: relative; width: 90%; max-width: 1000px; height: 500px; margin: 60px auto; border-radius: 30px; overflow: hidden; box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25); }
+        .gallery-slide { position: absolute; inset: 0; opacity: 0; transition: opacity 1s var(--ease); }
+        .gallery-slide.active { opacity: 1; z-index: 1; }
+        .gallery-slide img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.1); transition: transform 6s linear; }
+        .gallery-slide.active img { transform: scale(1); }
+        .gallery-caption { position: absolute; bottom: 40px; left: 40px; color: white; z-index: 2; }
+
+        /* --- REVIEWS --- */
+        .reviews { padding: 80px 0; background: var(--gray-50); overflow: hidden; }
+        .marquee { display: flex; width: max-content; animation: scroll 40s linear infinite; }
+        .review-card { width: 350px; background: white; padding: 25px; margin-right: 25px; border-radius: 24px; border: 1px solid var(--gray-200); display: flex; gap: 15px; }
+        .review-card img { width: 50px; height: 50px; border-radius: 50%; object-fit: cover; border: 2px solid var(--primary-light); }
+        .review-body b { display: block; margin-bottom: 4px; color: var(--dark); }
+        .review-body p { font-size: 14px; margin: 0; opacity: 0.8; }
+
+        @keyframes scroll { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+
+        /* --- CHECKOUT DRAWER --- */
+        .drawer-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); backdrop-filter: blur(4px); z-index: 2000; opacity: 0; visibility: hidden; transition: 0.3s; }
+        .drawer-overlay.active { opacity: 1; visibility: visible; }
+        .drawer { position: fixed; top: 0; right: -450px; width: 100%; max-width: 450px; height: 100vh; background: white; z-index: 2001; transition: 0.4s var(--ease); padding: 40px; display: flex; flex-direction: column; }
+        .drawer.active { right: 0; }
+        .drawer-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; }
+        .basket-list { flex-grow: 1; overflow-y: auto; margin-bottom: 20px; }
+        .basket-item { display: flex; justify-content: space-between; align-items: center; padding: 15px 0; border-bottom: 1px solid var(--gray-100); }
+        .basket-item-info h5 { margin: 0; font-size: 15px; }
+        .basket-item-info span { color: var(--primary); font-weight: 700; }
+        .remove-btn { color: #ef4444; cursor: pointer; font-size: 14px; background: none; border: none; font-weight: 600; }
+        
+        .checkout-form input { width: 100%; padding: 14px; border: 1px solid var(--gray-200); border-radius: 12px; margin-bottom: 15px; font-family: inherit; outline: none; transition: 0.3s; }
+        .checkout-form input:focus { border-color: var(--primary); box-shadow: 0 0 0 4px var(--gray-100); }
+        .summary-box { padding: 20px 0; border-top: 2px solid var(--gray-100); }
+        .summary-row { display: flex; justify-content: space-between; margin-bottom: 8px; }
+        .total-row { font-weight: 800; font-size: 1.2rem; color: var(--dark); margin-top: 10px; }
+
+        /* --- FOOTER --- */
+        footer { background: var(--dark); color: white; padding: 80px 6% 30px; }
+        .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 40px; max-width: 1200px; margin: 0 auto 60px; }
+        .social-icons { display: flex; gap: 15px; margin-top: 20px; }
+        .social-icons a { width: 40px; height: 40px; background: rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center; border-radius: 50%; color: white; transition: 0.3s; }
+        .social-icons a:hover { background: var(--primary); transform: translateY(-3px); }
+
+        @media (max-width: 768px) {
+            .hamburger { display: block; }
+            nav { position: fixed; top: 0; right: -100%; width: 100%; height: 100vh; background: white; flex-direction: column; justify-content: center; align-items: center; transition: 0.5s var(--ease); z-index: 1000; }
+            nav.active { right: 0; }
+            nav a { color: var(--dark) !important; font-size: 20px; }
+            .menu-grid { grid-template-columns: 1fr; }
+            .about { grid-template-columns: 1fr; }
+            .footer-grid { grid-template-columns: 1fr; }
+        }
+
+        .btn { background: var(--primary); color: white; padding: 16px 28px; border-radius: 12px; border: none; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-block; transition: 0.3s; width: 100%; text-align: center; }
+        .btn:disabled { background: var(--gray-200); cursor: not-allowed; color: var(--text-muted); }
+        .basket-trigger { position: relative; background: var(--primary); color: white; width: 45px; height: 45px; border-radius: 12px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+        #count { position: absolute; top: -8px; right: -8px; background: #ef4444; color: white; font-size: 10px; padding: 2px 6px; border-radius: 10px; border: 2px solid white; }
+    </style>
+</head>
+<body>
+
+    <header id="navbar">
+        <a href="#" class="logo">
+            <img src="./images/chefhub.png" width="35" alt="">
+            ChefHub
+        </a>
+        <nav id="navItems">
+            <a href="#home">Home</a>
+            <a href="#menu">Menu</a>
+            <a href="./about.html">Know More</a>
+            <a href="./contact.html">Contact Us</a>
+            <a href="#reviews">Reviews</a>
+        </nav>
+        <div style="display:flex; align-items:center; gap:15px;">
+            <div class="basket-trigger" onclick="toggleDrawer()">
+                <i class="fas fa-shopping-basket"></i>
+                <span id="count">0</span>
+            </div>
+            <div class="hamburger" onclick="toggleNav()">
+                <i class="fas fa-bars-staggered"></i>
+            </div>
+        </div>
+    </header>
+
+    <section class="hero" id="home">
+        <div class="hero-bg"></div>
+        <div class="hero-content">
+            <h1>Fresh. Fast. Affordable</h1>
+            <p>Fresh meals prepared with passion at Nkrumah University. Quality ingredients, fast delivery, student prices.</p>
+            <a href="#menu" class="btn" style="width:auto">Explore Daily Specials</a>
+        </div>
+    </section>
+
+    <section id="menu" style="padding: 100px 0;">
+        <div class="section-header">
+            <span style="color:var(--primary); font-weight:800; text-transform:uppercase; letter-spacing:2px; font-size:12px;">Curated Menu</span>
+            <h2>Today's 9 Specials</h2>
+        </div>
+        <div class="menu-grid" id="menuGrid"></div>
+    </section>
+
+    <section id="about" class="about">
+        <div class="about-img"><img src="https://images.unsplash.com/photo-1556910103-1c02745aae4d?auto=format&fit=crop&w=800"></div>
+        <div class="about-text">
+            <span style="color:var(--primary); font-weight:800; text-transform:uppercase; letter-spacing:2px; font-size:12px;">The Vision</span>
+            <h2>Deliciously Balanced.</h2>
+            <p>ChefHub was born from the need for high-quality, accessible food within the university environment. We combine traditional recipes with modern efficiency.</p>
+            <button class="btn" style="width:auto" onclick="document.getElementById('menu').scrollIntoView()">Start Your Order</button>
+        </div>
+    </section>
+
+    <section id="gallery" class="gallery-frame">
+        <div class="gallery-slide active">
+            <img src="./images/customers/ceo.jpeg">
+            <div class="gallery-caption"><h3>Chief Executive Officers</h3></div>
+        </div>
+        <div class="gallery-slide">
+            <img src="./images/customers/vc.jpeg">
+            <div class="gallery-caption"><h3>Vice President</h3></div>
+        </div>
+        <div class="gallery-slide">
+            <img src="./images/customers/president.jpeg">
+            <div class="gallery-caption"><h3>President</h3></div>
+        </div>
+        <div class="gallery-slide">
+            <img src="./images/customers/cfo.jpeg">
+            <div class="gallery-caption"><h3>Chief Financial Officers</h3></div>
+        </div>
+    </section>
+
+    <section id="reviews" class="reviews">
+        <div class="marquee" id="reviewMarquee">
+            <div class="review-card">
+                <img src="./images/customers/pas.jpeg">
+                <div class="review-body"><b>Pascal S.</b><p>"The Village Chicken is unmatched! Always steaming hot."</p></div>
+            </div>
+            <div class="review-card">
+                <img src="./images/customers/amon.jpeg">
+                <div class="review-body"><b>Amon M.</b><p>"Delivery reached my hostel in 15 minutes. Super impressed!"</p></div>
+            </div>
+            <div class="review-card">
+                <img src="./images/customers/weston.jpeg">
+                <div class="review-body"><b>Weston P.</b><p>"Proper student portions at a great price. 10/10."</p></div>
+            </div>
+            <div class="review-card">
+                <img src="./images/customers/dom.jpeg">
+                <div class="review-body"><b>Dominic M.</b><p>"The Village Chicken is unmatched! Always steaming hot."</p></div>
+            </div>
+            <div class="review-card">
+                <img src="./images/customers/pas2.jpeg">
+                <div class="review-body"><b>Changala S.</b><p>"Delivery reached my hostel in 15 minutes. Super impressed!"</p></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CHECKOUT DRAWER -->
+    <div class="drawer-overlay" id="overlay" onclick="toggleDrawer()"></div>
+    <div class="drawer" id="cartDrawer">
+        <div class="drawer-header">
+            <h3>Your Basket</h3>
+            <i class="fas fa-times" style="cursor:pointer" onclick="toggleDrawer()"></i>
+        </div>
+        <div class="basket-list" id="basketList"></div>
+        <div class="summary-box">
+            <div class="summary-row">
+                <span>Estimated Prep Time</span>
+                <span id="totalPrepTime">0 mins</span>
+            </div>
+            <div class="summary-row total-row">
+                <span>Total Amount</span>
+                <span id="totalPrice">K0</span>
+            </div>
+        </div>
+        <form class="checkout-form" id="checkoutForm">
+            <input type="text" id="custName" placeholder="Full Name" required>
+            <input type="tel" id="custPhone" placeholder="Phone Number" required>
+            <button type="submit" class="btn" id="submitBtn">Confirm Order via WhatsApp</button>
+        </form>
+    </div>
+
+    <footer>
+        <div class="footer-grid">
+            <div class="footer-brand">
+                <h3>ChefHub</h3>
+                <p>KNU's Premier Student Dining Platform. Quality food, restaurant hygiene, and fast delivery.</p>
+                <div class="social-icons">
+                    <a href="#"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#"><i class="fab fa-instagram"></i></a>
+                    <a href="#"><i class="fab fa-whatsapp"></i></a>
+                </div>
+            </div>
+            <div class="footer-links">
+                <h4>Navigation</h4>
+                <ul>
+                    <li><a href="./contact.html">Contact Us</a></li>
+                    <li><a href="#menu">Daily Specials</a></li>
+                    <li><a href="./about.html">Our Story</a></li>
+                </ul>
+            </div>
+            <div class="footer-links">
+                <h4>Contact</h4>
+                <ul>
+                    <li><a href="./contact.html">Support Center</a></li>
+                    <li><a href="#menu">Hostel Delivery</a></li>
+                </ul>
+            </div>
+        </div>
+        <div style="text-align:center; padding-top:20px; border-top:1px solid rgba(255,255,255,0.1); font-size:12px; opacity:0.6">
+            &copy; 2026 ChefHub Enterprises. Designed by Engr. Steven Pascal.
+        </div>
+    </footer>
+
+    <script>
+        const menuData = [
+            { id: 1, name: "Chicken & Nshima", price: 40, prep: 5, img: "./images/chickenNshima.jpg" },
+            { id: 2, name: "Grilled Fish & Nshima", price: 45, prep: 5, img: "./nshimaFish.jpg" },
+            { id: 3, name: "Beef & Nshima", price: 35, prep: 5, img: "./images/beefNshima.jpg" },
+            { id: 4, name: "Rice", price: 20, prep: 10, img: "./images/chickenNshima.jpg" },
+            { id: 5, name: "Crispy Fried Chicken", price: 35, prep: 12, img: "./images/rice.jpg" },
+            { id: 6, name: "Classic Fries", price: 15, prep: 4, img: "./images/chips.jpg" },
+            { id: 7, name: "Delicious Shawama", price: 40, prep: 10, img: "./images/shawama.jpg" },
+            { id: 8, name: "Special Pizza", price: 110, prep: 10, img: "./images/pizzaaa.jpg" },
+            { id: 9, name: "Special Cupcakes", price: 10, prep: 3, img: "./images/cpcakes.jpg" }
+        ];
+
+        let basket = [];
+
+        function renderMenu() {
+            const grid = document.getElementById('menuGrid');
+            grid.innerHTML = menuData.map(i => `
+                <div class="item-card">
+                    <div class="item-img"><img src="${i.img}" alt="${i.name}"></div>
+                    <div class="item-content">
+                        <h4>${i.name}</h4>
+                        <span class="price">K${i.price}</span>
+                        <span class="prep-tag"><i class="far fa-clock"></i> Ready in ~${i.prep} mins</span>
+                        <button class="add-btn" onclick="addToBasket(${i.id})">Add to Basket</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function addToBasket(id) {
+            const item = menuData.find(i => i.id === id);
+            basket.push({ ...item, basketId: Date.now() + Math.random() });
+            updateBasketUI();
+            
+            const btn = event.target;
+            const originalText = btn.innerText;
+            btn.innerText = "✓ Added";
+            btn.style.background = "#059669";
+            btn.style.color = "white";
+            setTimeout(() => {
+                btn.innerText = originalText;
+                btn.style.background = "";
+                btn.style.color = "";
+            }, 800);
+        }
+
+        function removeFromBasket(basketId) {
+            basket = basket.filter(item => item.basketId !== basketId);
+            updateBasketUI();
+        }
+
+        function calculatePrepTime() {
+            if (basket.length === 0) return 0;
+            const maxPrep = Math.max(...basket.map(i => i.prep));
+            const additionalTime = (basket.length - 1) * 2;
+            return maxPrep + additionalTime;
+        }
+
+        function updateBasketUI() {
+            document.getElementById('count').innerText = basket.length;
+            const list = document.getElementById('basketList');
+            const total = basket.reduce((sum, item) => sum + item.price, 0);
+            const prepTime = calculatePrepTime();
+            
+            list.innerHTML = basket.length === 0 
+                ? `<p style="text-align:center; color:var(--text-muted); margin-top:40px;">Your basket is empty</p>`
+                : basket.map(item => `
+                    <div class="basket-item">
+                        <div class="basket-item-info">
+                            <h5>${item.name}</h5>
+                            <span>K${item.price}</span>
+                        </div>
+                        <button class="remove-btn" onclick="removeFromBasket(${item.basketId})">Remove</button>
+                    </div>
+                `).join('');
+            
+            document.getElementById('totalPrice').innerText = `K${total}`;
+            document.getElementById('totalPrepTime').innerText = `${prepTime} mins`;
+            document.getElementById('submitBtn').disabled = basket.length === 0;
+        }
+
+        function toggleDrawer() {
+            document.getElementById('cartDrawer').classList.toggle('active');
+            document.getElementById('overlay').classList.toggle('active');
+        }
+
+        function toggleNav() {
+            document.getElementById('navItems').classList.toggle('active');
+        }
+
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.gallery-slide');
+        setInterval(() => {
+            slides[currentSlide].classList.remove('active');
+            currentSlide = (currentSlide + 1) % slides.length;
+            slides[currentSlide].classList.add('active');
+        }, 5000);
+
+        window.onscroll = () => {
+            const nav = document.getElementById('navbar');
+            if(window.scrollY > 100) nav.classList.add('scrolled');
+            else nav.classList.remove('scrolled');
+        };
+
+        document.getElementById('checkoutForm').onsubmit = (e) => {
+            e.preventDefault();
+            if(basket.length === 0) return;
+            
+            const name = document.getElementById('custName').value;
+            const phone = document.getElementById('custPhone').value;
+            
+            // Logic to group identical items for the specific WhatsApp format
+            const groupedItems = {};
+            basket.forEach(item => {
+                if (groupedItems[item.name]) {
+                    groupedItems[item.name].qty++;
+                } else {
+                    groupedItems[item.name] = { qty: 1, price: item.price };
+                }
+            });
+
+            const itemsText = Object.entries(groupedItems).map(([itemName, details]) => {
+                const subTotal = details.qty * details.price;
+                return `• ${details.qty} x ${itemName} (@K${details.price}) = *K${subTotal}*`;
+            }).join('%0A');
+
+            const total = basket.reduce((a, b) => a + b.price, 0);
+            const prep = calculatePrepTime();
+            
+            const message = `*CHEFHUB OFFICIAL ORDER*%0A%0A` +
+                            `*Customer:* ${name}%0A` +
+                            `*Phone:* ${phone}%0A%0A` +
+                            `*ORDER ITEMS:*%0A${itemsText}%0A%0A` +
+                            `*GRAND TOTAL:* K${total}%0A` +
+                            `*EST. PREP TIME:* ${prep} Minutes%0A%0A` +
+                            `_Please confirm my order._`;
+            
+            window.open(`https://wa.me/260760969592?text=${message}`);
+            
+            basket = [];
+            updateBasketUI();
+            toggleDrawer();
+            document.getElementById('checkoutForm').reset();
+        };
+
+        window.onload = renderMenu;
+    </script>
+</body>
+</html>
